@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technik-Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: klar, ruhig, werkstatttauglich – auf drei Meter lesbar
+   IDEA: die Sicherheits- und Hinweistafel an der Wand des Technikraums
+   PICTURE: das Board selbst – Kacheln wie Schilder, Zeichen angelehnt an ISO 7010
+   COLOUR and TYPE: Sicherheitsblau als Feld, Gelb/Rot/Grün nur als Signal; Barlow Condensed + Barlow
+   LAYOUT: Kopfband blau, Aktionsleiste, 6-Spalten-Raster, stapelt auf dem Handy */
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e6e1,#0b1218);--tile:light-dark(#ffffff,#16212b);--ink:light-dark(#14202b,#e9eef2);--mute:light-dark(#5a6772,#9fb0bd);
+--line:light-dark(#d5d3cc,#24323e);--blue:#005387;--blue2:light-dark(#e3eef6,#12324a);
+--g:#1f8a4c;--y:#f2b100;--r:#c62828;--gs:light-dark(#e6f4ec,#123323);--ys:light-dark(#fdf3d4,#3a3010);--rs:light-dark(#fbe4e4,#3d1616)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--tile);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+input,select,textarea{min-height:44px;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%}
+header{background:var(--blue);color:#fff;padding:10px max(2vw,14px);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font:700 30px/1 'Barlow Condensed',sans-serif;margin:0 auto 0 0;letter-spacing:.01em}
+#clock{font:700 30px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;margin-right:6px}
+header button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+header button[aria-pressed=true]{background:#fff;color:var(--blue)}
+.bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px max(2vw,14px) 0}
+.bar button{min-height:64px;font:700 26px/1 'Barlow Condensed',sans-serif;border:0;color:#fff}
+#b-alarm{background:var(--r)}#b-meet{background:var(--blue)}#b-clean{background:#2f3d48}
+main{padding:12px max(2vw,14px)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(160px,auto);grid-auto-flow:dense;gap:12px}
+.tile{background:var(--tile);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 0 var(--line)}
+.w1{grid-column:span 1}.w2{grid-column:span 2}.w3{grid-column:span 3}.w4{grid-column:span 4}.h2{grid-row:span 2}
+.tile h2{margin:0;font:600 15px/1.2 Barlow,sans-serif;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button{flex:1 1 auto}
+.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tap{flex:1;border:0;border-radius:12px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:12px 14px}
+.tap b{font:700 clamp(24px,2.6vw,38px)/1.05 'Barlow Condensed',sans-serif}
+.tap small{font-size:15px;color:var(--mute)}
+.w1 .tap b{font-size:clamp(22px,1.9vw,30px);overflow-wrap:anywhere;hyphens:auto}
+.g{background:var(--gs)}.g b{color:var(--g)}.y{background:var(--ys)}.y b{color:light-dark(#8a6300,#f2c84b)}
+.r{background:var(--rs)}.r b{color:var(--r)}.bl{background:var(--blue2)}.bl b{color:light-dark(var(--blue),#8cc4ea)}
+.tap.solid.g{background:var(--g)}.tap.solid.r{background:var(--r)}.tap.solid b,.tap.solid small{color:#fff}
+.tdisp{font:700 clamp(56px,9vw,132px)/.9 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;text-align:center;flex:1;display:flex;align-items:center;justify-content:center}
+.tsize-s .tdisp{font-size:clamp(48px,6vw,80px)}.tsize-l .tdisp{font-size:clamp(80px,14vw,220px)}
+.tdisp.warn{color:light-dark(#9a6b00,var(--y))}.tdisp.over{color:var(--r)}
+.stat{font-weight:600;color:var(--ink)}
+#task{flex:1;resize:none;border:0;background:var(--bg);font-weight:600;line-height:1.2;min-height:110px}
+.amp{display:flex;gap:8px;flex:1}
+.amp button{flex:1;border:0;border-radius:12px;font-weight:700;opacity:.3;color:#fff;min-height:70px}
+.amp button.on{opacity:1}.amp .a0{background:var(--g)}.amp .a1{background:var(--y);color:#14202b}.amp .a2{background:var(--r)}
+.phase b{font:700 30px/1.05 'Barlow Condensed',sans-serif;display:block}
+.phase p{margin:4px 0 0}.muted{color:var(--mute);font-size:15px}
+.dots{display:flex;gap:5px}.dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--blue)}
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.sign{border:0;background:none;padding:4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;line-height:1.15;font-weight:500;text-align:center}
+.sign svg{width:56px;height:56px;filter:grayscale(1);opacity:.28;transition:opacity .2s}
+.sign.on svg{filter:none;opacity:1}.sign:not(.on) span{color:var(--mute)}
+.photo{flex:1;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:120px;color:var(--mute);text-align:center;padding:8px}
+.photo img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.code{font:700 clamp(30px,3vw,44px)/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-align:center;flex:1;display:flex;align-items:center;justify-content:center;word-break:break-all}
+#qrbox{flex:1;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:12px;padding:8px;min-height:120px;color:#5a6772;text-align:center;font-size:14px}
+#qrbox img,#qrbox canvas{max-width:100%;height:auto}
+.file{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);font-weight:600;cursor:pointer}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+footer{padding:8px max(2vw,14px) 24px;color:var(--mute);font-size:14px}
+.ro .ctl{display:none!important}
+#ov{position:fixed;inset:0;background:rgba(5,12,18,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+#ov.on{display:flex}
+.box{background:var(--tile);border-radius:18px;padding:20px;width:min(920px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.box h3{margin:0;font:700 34px/1.05 'Barlow Condensed',sans-serif}
+.full .box{width:100%;height:100%;max-height:none;justify-content:center;align-items:center;text-align:center}
+.full .box h3{font-size:clamp(44px,8vw,110px)}.full .box p{font-size:clamp(22px,3vw,40px);margin:0;max-width:30ch}
+#ov.alarm .box{background:var(--r);color:#fff;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{background:#ff3b3b}}
+@media(prefers-reduced-motion:reduce){#ov.alarm .box{animation:none}}
+.big{font:700 clamp(80px,16vw,240px)/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;word-break:break-all}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.card{border:0;border-radius:12px;text-align:left;padding:14px;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;font-size:17px}
+.card em{font-style:normal;font:700 24px/1 'Barlow Condensed',sans-serif}
+.res{display:grid;gap:8px}.res div{display:grid;grid-template-columns:minmax(0,1fr) 3em;gap:10px;align-items:center}
+.res span{height:28px;border-radius:6px;display:flex;align-items:center;padding:0 8px;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden}
+#flowsvg{width:min(100%,520px);aspect-ratio:1;align-self:center;cursor:crosshair;background:var(--bg);border-radius:12px}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 4px;text-align:left;vertical-align:top}th{font-size:14px;color:var(--mute)}
+.jobs td:first-child{width:4.5em;font:700 26px/1 'Barlow Condensed',sans-serif;color:var(--blue)}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.set label{display:flex;gap:8px;align-items:center;min-height:40px}.set input{width:22px;min-height:22px}
+.meter{height:16px;border-radius:8px;background:var(--bg);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--g)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14202b;color:#fff;padding:12px 18px;border-radius:12px;max-width:90vw;display:none;z-index:20}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.w3,.w4{grid-column:span 2}}
+@media(max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}.tile{grid-column:auto!important;grid-row:auto!important}.bar button{font-size:18px;min-height:56px;padding:6px}header h1{font-size:26px}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Technik-Board</h1>
+  <span id="clock">--:--</span>
+  <button id="h-ro" data-act="ro" aria-pressed="false">Nur Anzeige</button>
+  <button class="ctl" data-act="planedit">Ablauf</button>
+  <button class="ctl" data-act="refl">Reflexion</button>
+  <button class="ctl" data-act="input">Input</button>
+  <button class="ctl" data-act="theme" id="h-theme">Dunkel</button>
+  <button class="ctl" data-act="fs">Vollbild</button>
+  <button class="ctl" data-act="settings">Einstellungen</button>
+</header>
+<div class="bar">
+  <button id="b-alarm" data-act="alarm">ALARM</button>
+  <button id="b-meet" class="ctl" data-act="meet">Treffpunkt</button>
+  <button id="b-clean" class="ctl" data-act="clean">Aufräumen</button>
+</div>
+<main><div class="grid" id="grid"></div></main>
+<footer>Alle Eingaben bleiben nur in diesem Browser. Ablauf, Aufgaben und Aufräumplan sind Beispielinhalte und lassen sich anpassen. Zeichen angelehnt an ISO 7010.</footer>
+<div id="ov" role="dialog" aria-modal="true"></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='technikboard-v1';
+const TILES=[['safety','Sicherheit'],['timer','Timer'],['plan','Ablauf'],['task','Aufgabe'],['sf','Sozialform'],['vol','Lautstärke'],['tablet','Tablet'],['place','Arbeitsort'],['ki','KI-Nutzung'],['focus','Thema der Stunde'],['ape','Arbeitsplatz'],['hazard','Gefährdungen'],['tinker','Tinkercad'],['qr','QR-Code']];
+const SF=['Einzelarbeit','Partnerarbeit','Gruppenarbeit','Plenum','Stationenarbeit'];
+const TAB=[{t:'Tablet erlaubt',d:'geöffnet auf dem Tisch',c:'g'},{t:'Tablet nicht erlaubt',d:'zugeklappt auf dem Tisch',c:'y'},{t:'Tablet nicht erlaubt',d:'in der Schultasche',c:'r'}];
+const PLACE=[{t:'Im Raum bleiben',d:'Alle arbeiten im Technikraum',c:'r'},{t:'Nebenraum erlaubt',d:'Nach Absprache in den Nebenraum',c:'y'},{t:'Raum verlassen erlaubt',d:'Flur und Nebenräume nach Abmeldung',c:'g'}];
+const KI=[{t:'Keine KI',d:'Heute ohne KI-Werkzeuge',c:'r'},{t:'KI-Stufe 1',d:'Nur für Erklärungen und Ideen',c:'y'},{t:'KI-Stufe 2',d:'Unterstützung erlaubt, mit Kennzeichnung',c:'y'},{t:'KI-Stufe 3',d:'Freie Nutzung, Ergebnis selbst prüfen',c:'g'}];
+const FOCUS=['Freie Wahl','Holzbearbeitung','Metallbearbeitung','Kunststoff','Elektrotechnik','3D-Druck','Technisches Zeichnen','CAD / Tinkercad','Sicherheitsunterweisung','Projektarbeit'];
+const STATIONS=['Werkbank Holz','Metallarbeitsplatz','Elektro-Arbeitsplatz','3D-Drucker','Computerplatz','Bohrmaschine'];
+const VOL=['Alles gut','Etwas leiser','Zu laut'];
+const HEADS=['Hinweis','Sicherheitsunterweisung','Zwischenstand','Eigener Text'];
+const REFL={
+ tablet:{n:'Tablet-Arbeit',c:[['Ich habe das Tablet nur für die Aufgabe genutzt','g'],['Das Tablet hat mir geholfen','g'],['Die Regeln waren klar','g'],['Ich war manchmal abgelenkt','y'],['Ich brauchte Hilfe bei der App','y'],['Ich habe nicht genug geschafft','r']]},
+ open:{n:'Offenes Arbeiten',c:[['Ich wusste immer, was zu tun ist','g'],['Ich habe mir selbst Hilfe geholt','g'],['Ich bin gut vorangekommen','g'],['Ich musste oft warten','y'],['Mir fehlte Material oder Werkzeug','y'],['Es war zu laut zum Arbeiten','r']]},
+ clean:{n:'Aufräumen',c:[['Mein Auftrag war klar','g'],['Wir waren rechtzeitig fertig','g'],['Der Raum ist sauber','g'],['Wir brauchten mehr Zeit','y'],['Es fehlte Werkzeug an der Wand','y'],['Einige haben nicht mitgeholfen','r']]},
+ flow:{n:'Flow',c:[]}};
+const COL={g:'#1f8a4c',y:'#c99300',r:'#c62828'};
+
+/* Sicherheitszeichen (eigene vereinfachte Zeichnungen) */
+const W='#fff',K='#111';
+const glove=f=>`<g fill="${f}"><rect x="34" y="50" width="32" height="28" rx="8"/><rect x="34" y="26" width="7" height="32" rx="3.5"/><rect x="42.5" y="21" width="7" height="36" rx="3.5"/><rect x="51" y="23" width="7" height="34" rx="3.5"/><rect x="59.5" y="29" width="7" height="30" rx="3.5"/><rect x="22" y="48" width="7" height="22" rx="3.5" transform="rotate(-35 25 60)"/></g>`;
+const must=g=>`<circle cx="50" cy="50" r="47" fill="#005387"/>${g}`;
+const warn=g=>`<path d="M50 9 95 88H5Z" fill="#f2b100" stroke="#111" stroke-width="5" stroke-linejoin="round"/>${g}`;
+const ban=g=>`<circle cx="50" cy="50" r="42" fill="#fff" stroke="#c62828" stroke-width="9"/>${g}<line x1="21" y1="21" x2="79" y2="79" stroke="#c62828" stroke-width="9"/>`;
+const HAZ=[
+ {id:'eye',n:'Augenschutz benutzen',s:must(`<g fill="none" stroke="${W}" stroke-width="6"><rect x="18" y="40" width="26" height="20" rx="8"/><rect x="56" y="40" width="26" height="20" rx="8"/><path d="M44 48h12M18 46h-6M82 46h6"/></g>`)},
+ {id:'ear',n:'Gehörschutz benutzen',s:must(`<path d="M28 58V46a22 22 0 0 1 44 0v12" fill="none" stroke="${W}" stroke-width="7"/><rect x="19" y="52" width="16" height="24" rx="6" fill="${W}"/><rect x="65" y="52" width="16" height="24" rx="6" fill="${W}"/>`)},
+ {id:'mask',n:'Atemschutz benutzen',s:must(`<path d="M24 42q26-14 52 0l-5 22q-21 16-42 0Z" fill="${W}"/><path d="M24 44 14 36M76 44l10-8" stroke="${W}" stroke-width="5"/>`)},
+ {id:'glove',n:'Handschutz benutzen',s:must(glove(W))},
+ {id:'manual',n:'Anleitung beachten',s:must(`<path d="M20 30l27 6v40l-27-6Z M80 30l-27 6v40l27-6Z" fill="${W}"/>`)},
+ {id:'volt',n:'Elektrische Spannung',s:warn(`<path d="M55 32 39 62h11l-6 18 19-30H52l7-18Z" fill="${K}"/>`)},
+ {id:'hot',n:'Heiße Oberfläche',s:warn(`<rect x="30" y="74" width="40" height="5" fill="${K}"/><g fill="none" stroke="${K}" stroke-width="4"><path d="M38 68q-6-8 0-16t0-16"/><path d="M50 68q-6-8 0-16t0-16"/><path d="M62 68q-6-8 0-16t0-16"/></g>`)},
+ {id:'gen',n:'Allgemeine Warnung',s:warn(`<rect x="46" y="38" width="8" height="28" rx="3" fill="${K}"/><circle cx="50" cy="75" r="5" fill="${K}"/>`)},
+ {id:'noglove',n:'Keine Handschuhe an Bohrmaschine',s:ban(`<g transform="translate(14 12) scale(.72)">${glove(K)}</g>`)},
+ {id:'nofood',n:'Essen und Trinken verboten',s:ban(`<path d="M36 36h28l-4 36H40Z" fill="${K}"/><path d="M63 44h6a7 7 0 0 1 0 14h-8" fill="none" stroke="${K}" stroke-width="5"/>`)}];
+
+const DEF=()=>({timer:{total:300,size:'m'},
+ phases:[{n:'Einstieg',sf:'Plenum',t:'Ankommen, Ziele der Stunde besprechen',m:5},{n:'Sicherheitscheck',sf:'Plenum',t:'Schutzausrüstung prüfen und Arbeitsplatz vorbereiten',m:5},{n:'Arbeitsphase',sf:'Einzelarbeit',t:'Am Werkstück weiterarbeiten – Schritte aus dem Arbeitsplan',m:25},{n:'Aufräumen',sf:'Gruppenarbeit',t:'Aufräumplan abarbeiten',m:7},{n:'Abschluss',sf:'Plenum',t:'Reflexion und Ausblick auf die nächste Stunde',m:3}],
+ pi:0,task:'Am Werkstück weiterarbeiten – Schritte 4 bis 6 aus dem Arbeitsplan',sf:0,vol:0,tab:0,place:0,ki:0,focus:0,station:0,photos:{},haz:['eye','volt'],tinker:'',qr:'',safe:true,
+ tiles:Object.fromEntries(TILES.map(t=>[t[0],true])),sound:true,speech:true,theme:'auto',sens:50,
+ clean:{jobs:['Werkbänke abfegen','Werkzeug zurück an die Wand','Boden kehren','Maschinen ausschalten und reinigen','Reststücke sortieren','Mülleimer leeren','Material zurück ins Lager','Tische abwischen'],n:9,assign:null,spr:null,pin:'',locked:false},
+ refl:{},flow:[],ro:false});
+let S=DEF();
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object'){S=Object.assign(DEF(),j);S.tiles=Object.assign(DEF().tiles,j.tiles||{});S.clean=Object.assign(DEF().clean,j.clean||{});S.timer=Object.assign(DEF().timer,j.timer||{});}}catch(e){}
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Speichern im Browser nicht möglich (Speicher voll oder gesperrt).')}},300)};
+
+/* Ton und Sprache */
+let AC=null;const audio=()=>{try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}return AC};
+function tone(f,d,type='sine',vol=.35,delay=0){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
+const gong=()=>{if(!S.sound)return;tone(660,1.6);tone(523,2,'sine',.3,.45)};
+function say(t){if(!S.speech||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';speechSynthesis.speak(u)}catch(e){}}
+let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',4500)}
+
+/* Timer */
+let tLeft=S.timer.total*1000,tEnd=0,tRun=false,tInt=null,tState='bereit';
+const fmt=ms=>{const s=Math.ceil(ms/1000),m=Math.floor(s/60);return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function tShow(){const d=$('#tdisp');if(!d)return;d.textContent=fmt(tLeft);d.classList.toggle('warn',tLeft>0&&tLeft<=60000&&tRun);d.classList.toggle('over',tState==='abgelaufen');const st=$('#tstat');if(st)st.textContent=tState;const b=$('#tgo');if(b)b.textContent=tRun?'Pause':'Start'}
+function tTick(){const l=tEnd-Date.now();if(l<=0){tRun=false;clearInterval(tInt);tLeft=0;tState='abgelaufen';tShow();gong();say('Die Zeit ist um.');return}tLeft=l;tShow()}
+function tGo(){audio();if(tRun){tLeft=Math.max(0,tEnd-Date.now());tRun=false;clearInterval(tInt);tState='pausiert'}else{if(tLeft<=0)tLeft=S.timer.total*1000;tEnd=Date.now()+tLeft;tRun=true;tState='läuft';clearInterval(tInt);tInt=setInterval(tTick,250)}tShow()}
+function tSet(sec){clearInterval(tInt);tRun=false;S.timer.total=Math.max(0,sec);tLeft=S.timer.total*1000;tState='bereit';save();tShow()}
+function tAdj(sec){if(tRun){tEnd=Math.max(Date.now()+1000,tEnd+sec*1000);tTick()}else{tSet(Math.max(0,Math.round(tLeft/1000)+sec))}}
+
+/* Kacheln */
+const tapCls=c=>'tap '+c;
+const sizeCls={s:'w2',m:'w2 h2',l:'w4 h2'};
+const W_={safety:'w2',plan:'w2 h2',task:'w2',sf:'w1',vol:'w2',tablet:'w2',place:'w1',ki:'w1',focus:'w2',ape:'w2',hazard:'w3',tinker:'w1',qr:'w1'};
+const R={
+ safety:()=>`<h2>Sicherheitsstatus</h2><button class="${tapCls(S.safe?'g solid':'r solid')}" data-act="safe"><b>${S.safe?'Sicher':'Unsicher'}</b><small>${S.safe?'Arbeiten an Maschinen erlaubt':'Alle Maschinen aus – stehen bleiben'}</small></button>`,
+ timer:()=>`<h2>Timer <span class="stat" id="tstat">${tState}</span></h2><div class="tdisp" id="tdisp">${fmt(tLeft)}</div><div class="row ctl"><button data-act="tadj" data-v="-300">−5 min</button><button data-act="tadj" data-v="-60">−1 min</button><button class="pri" id="tgo" data-act="tgo">${tRun?'Pause':'Start'}</button><button data-act="tadj" data-v="60">+1 min</button><button data-act="tadj" data-v="300">+5 min</button><button data-act="treset">Neu</button></div>`,
+ plan:()=>{const p=S.phases[S.pi]||{n:'Kein Ablauf',sf:'',t:'Über „Ablauf“ oben Phasen anlegen',m:0};return `<h2>Ablauf <span>Phase ${S.phases.length?S.pi+1:0} von ${S.phases.length}</span></h2><div class="dots">${S.phases.map((_,i)=>`<i class="${i<=S.pi?'on':''}"></i>`).join('')}</div><div class="phase" style="flex:1"><b>${esc(p.n)}</b><p class="muted">${esc(p.sf)}${p.m?' · '+esc(p.m)+' min':''}</p><p>${esc(p.t)}</p></div><div class="row ctl"><button data-act="ph" data-v="-1">Zurück</button><button class="pri" data-act="ph" data-v="1">Weiter</button></div><p class="muted ctl" style="margin:0">Beim Wechsel werden Aufgabe, Sozialform und Timer übernommen. Der Timer startet nicht von selbst.</p>`},
+ task:()=>`<h2>Aufgabe</h2><textarea id="task" data-in="task" aria-label="Aufgabe" ${S.ro?'disabled':''}>${esc(S.task)}</textarea>`,
+ sf:()=>`<h2>Sozialform</h2><button class="${tapCls('bl')}" data-act="cyc" data-k="sf" data-n="${SF.length}"><b>${SF[S.sf]}</b><small>antippen zum Wechseln</small></button>`,
+ vol:()=>`<h2>Lautstärke <span id="micst">${mic?'Mikrofon misst':''}</span></h2><div class="amp">${VOL.map((v,i)=>`<button class="a${i} ${S.vol===i?'on':''}" data-act="vol" data-v="${i}">${v}</button>`).join('')}</div><div class="row ctl"><button data-act="mic">${mic?'Mikrofon aus':'Mikrofon messen'}</button></div>`,
+ tablet:()=>{const t=TAB[S.tab];return `<h2>Tablet-Nutzung</h2><button class="${tapCls(t.c)}" data-act="cyc" data-k="tab" data-n="3"><b>${t.t}</b><small>${t.d}</small></button><div class="row ctl"><button data-act="tabv">Verstoß melden</button></div>`},
+ place:()=>{const t=PLACE[S.place];return `<h2>Arbeitsort</h2><button class="${tapCls(t.c)}" data-act="cyc" data-k="place" data-n="${PLACE.length}"><b>${t.t}</b><small>${t.d}</small></button>`},
+ ki:()=>{const t=KI[S.ki];return `<h2>KI-Nutzung</h2><button class="${tapCls(t.c)}" data-act="cyc" data-k="ki" data-n="${KI.length}"><b>${t.t}</b><small>${t.d}</small></button>`},
+ focus:()=>`<h2>Thema der Stunde</h2><button class="${tapCls('bl')}" data-act="cyc" data-k="focus" data-n="${FOCUS.length}"><b>${FOCUS[S.focus]}</b><small>antippen zum Wechseln</small></button>`,
+ ape:()=>{const ph=S.photos[S.station];return `<h2>Arbeitsplatz</h2><select class="ctl" data-in="station" aria-label="Arbeitsplatz">${STATIONS.map((s,i)=>`<option value="${i}" ${i===S.station?'selected':''}>${s}</option>`).join('')}</select><b style="font:700 26px/1 'Barlow Condensed',sans-serif">${STATIONS[S.station]}</b><div class="photo">${ph?`<img src="${ph}" alt="Foto: so sieht der Arbeitsplatz ${esc(STATIONS[S.station])} aufgeräumt aus">`:'So soll der Arbeitsplatz aussehen: Foto hochladen'}</div><div class="row ctl"><label class="file">Foto wählen<input type="file" accept="image/*" data-in="photo"></label>${ph?'<button data-act="delphoto">Foto entfernen</button>':''}</div>`},
+ hazard:()=>`<h2>Gefährdungen und Gebote <span class="ctl">antippen zum Aktivieren</span></h2><div class="signs">${HAZ.map(h=>`<button class="sign ${S.haz.includes(h.id)?'on':''}" data-act="haz" data-id="${h.id}" aria-pressed="${S.haz.includes(h.id)}"><svg viewBox="0 0 100 100" aria-hidden="true">${h.s}</svg><span>${h.n}</span></button>`).join('')}</div>`,
+ tinker:()=>`<h2>Tinkercad</h2><div class="code">${S.tinker?esc(S.tinker):'<span class="muted">Kein Klassencode</span>'}</div><input class="ctl" data-in="tinker" placeholder="Klassencode" value="${esc(S.tinker)}" aria-label="Tinkercad-Klassencode"><div class="row"><button data-act="bigtinker">Groß zeigen</button></div>`,
+ qr:()=>`<h2>QR-Code</h2><div id="qrbox">${S.qr?'':'Adresse eintragen, z. B. deine Lernplattform'}</div><input class="ctl" data-in="qr" placeholder="https://…" value="${esc(S.qr)}" aria-label="Adresse für den QR-Code"><div class="row"><button data-act="bigqr">Groß zeigen</button></div>`};
+function tileHTML(id){const cls=id==='timer'?sizeCls[S.timer.size]+' tsize-'+S.timer.size:W_[id];return `<section class="tile ${cls}" id="t-${id}">${R[id]()}</section>`}
+function renderAll(){$('#grid').innerHTML=TILES.filter(t=>S.tiles[t[0]]).map(t=>tileHTML(t[0])).join('');fitTask();drawQR();document.body.classList.toggle('ro',S.ro);$('#h-ro').setAttribute('aria-pressed',S.ro);applyTheme()}
+function render(id){const el=$('#t-'+id);if(!el)return;el.innerHTML=R[id]();if(id==='task')fitTask();if(id==='qr')drawQR()}
+function fitTask(){const t=$('#task');if(!t)return;const n=t.value.length;t.style.fontSize=(n<40?36:n<90?28:n<170?22:17)+'px'}
+function drawQR(target,size){const box=target||$('#qrbox');if(!box||!S.qr)return;box.innerHTML='';if(typeof QRCode==='undefined'){box.textContent=S.qr;return}try{new QRCode(box,{text:S.qr,width:size||220,height:size||220,correctLevel:QRCode.CorrectLevel.M})}catch(e){box.textContent=S.qr}}
+function applyTheme(){const r=document.documentElement;if(S.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);const dark=S.theme==='dark'||(S.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);$('#h-theme').textContent=dark?'Hell':'Dunkel'}
+
+/* Overlay */
+const ov=$('#ov');let ovClose=null;
+function open(html,cls=''){delete ov.dataset.k;ov.className='on '+cls;ov.innerHTML=`<div class="box">${html}</div>`;const f=ov.querySelector('button,input,select,textarea');if(f)f.focus()}
+function close(){if(ovClose){ovClose();ovClose=null}ov.className='';ov.innerHTML='';delete ov.dataset.k}
+
+/* Alarm */
+let alarmInt=null,alarmSay=null;
+function alarm(){audio();S.safe=false;save();render('safety');const msg='Achtung! Alle Maschinen sofort ausschalten, stehen bleiben und zur Lehrkraft schauen.';
+ open(`<h3>ALARM</h3><p>Maschinen aus · Stehen bleiben · Zur Lehrkraft schauen</p><button data-act="close" style="background:#fff;color:#c62828;font-size:22px;min-height:64px;padding:10px 30px">Alarm beenden</button>`,'full alarm');
+ if(S.sound){tone(880,.45,'square',.25);alarmInt=setInterval(()=>tone(880,.45,'square',.25),900)}say(msg);alarmSay=setInterval(()=>say(msg),8000);
+ ovClose=()=>{clearInterval(alarmInt);clearInterval(alarmSay);try{speechSynthesis.cancel()}catch(e){}}}
+
+/* Aufräumen */
+function cleanHTML(){const c=S.clean,L=c.locked;let rows=c.jobs.map((j,i)=>`<tr><td>${c.assign?esc(c.assign[i]):'–'}</td><td>${L?esc(j):`<input data-in="job" data-i="${i}" value="${esc(j)}" aria-label="Auftrag ${i+1}">`}</td>${L?'':`<td><button data-act="deljob" data-i="${i}" aria-label="Auftrag löschen">×</button></td>`}</tr>`).join('');
+ return `<h3>Aufräumen</h3><table class="jobs"><thead><tr><th>Nummer</th><th>Auftrag</th>${L?'':'<th></th>'}</tr></thead><tbody>${rows}</tbody></table>${c.spr?`<p style="font-size:22px;margin:0"><b>Springer: Nummer ${esc(c.spr)}</b> – hilft überall, wo es hakt.</p>`:''}
+ ${L?'':`<div class="row"><button data-act="addjob">Auftrag hinzufügen</button><label style="display:flex;gap:8px;align-items:center;flex:1 1 220px">Anzahl Nummern (Tische/Gruppen)<input type="number" min="1" max="40" data-in="cleann" value="${c.n}" style="width:6em"></label></div><div class="row"><button class="pri" data-act="shuffle">Zufällig verteilen</button></div>`}
+ <div class="row"><button data-act="cleantimer">Aufräumzeit auf Timer (7 min)</button><button data-act="cleansay">Aufräumen ansagen</button></div>
+ <div class="row" style="align-items:center"><span>${L?'Plan gesperrt.':'Plan sperren mit 4-stelliger PIN:'}</span><input id="pin" inputmode="numeric" maxlength="4" placeholder="PIN" style="width:7em" aria-label="PIN"><button data-act="${L?'unlock':'lock'}">${L?'Entsperren':'Sperren'}</button></div>
+ <div class="row"><button data-act="close">Schließen</button></div>`}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function distribute(){const c=S.clean;const nums=shuffle([...Array(Math.max(1,c.n)).keys()].map(i=>i+1));c.spr=nums.length>1?nums.shift():null;c.assign=c.jobs.map((_,i)=>nums[i%nums.length]);if(nums.length>c.jobs.length)c.assign=c.jobs.map((_,i)=>nums.slice(i).filter((_,k)=>k%c.jobs.length===0).join(' + '));save()}
+
+/* Reflexion */
+let rTab='tablet',rSort=false;
+function reflHTML(){const tabs=Object.entries(REFL).map(([k,v])=>`<button data-act="rtab" data-k="${k}" aria-pressed="${k===rTab}">${v.n}</button>`).join('');let body;
+ if(rTab==='flow'){body=`<p class="muted" style="margin:0">Tippe deinen Punkt: Wie gut konntest du es (rechts = gut)? Wie schwer war die Aufgabe (oben = schwer)?</p><svg id="flowsvg" viewBox="0 0 400 400" data-act="flow" role="img" aria-label="Flow-Diagramm"><polygon points="0,400 70,400 400,70 400,0 330,0 0,330" fill="#1f8a4c" opacity=".22"/><text x="200" y="208" text-anchor="middle" font-size="24" font-weight="700" fill="#1f8a4c" transform="rotate(-45 200 200)">Flow</text><text x="24" y="44" font-size="18" fill="#c62828" font-weight="600">Überforderung</text><text x="376" y="370" font-size="18" fill="#8a6300" font-weight="600" text-anchor="end">Langeweile</text><text x="200" y="394" font-size="14" text-anchor="middle" fill="currentColor">Können →</text><text x="12" y="200" font-size="14" text-anchor="middle" fill="currentColor" transform="rotate(-90 12 200)">Anforderung →</text>${S.flow.map(p=>`<circle cx="${+p.x}" cy="${+p.y}" r="9" fill="#005387" stroke="#fff" stroke-width="2"/>`).join('')}</svg><div class="row"><span class="muted" style="align-self:center">${S.flow.length} ${S.flow.length===1?'Punkt':'Punkte'}</span><button data-act="flowundo">Letzten Punkt löschen</button><button data-act="rreset">Alle löschen</button></div>`}
+ else{const v=S.refl[rTab]||[];const cards=REFL[rTab].c.map((c,i)=>({t:c[0],c:c[1],n:v[i]||0,i}));
+  if(rSort){const sorted=[...cards].sort((a,b)=>b.n-a.n),max=Math.max(1,...cards.map(c=>c.n));body=`<div class="res">${sorted.map(c=>`<div><span style="width:${Math.max(8,c.n/max*100)}%;background:${COL[c.c]}">${esc(c.t)}</span><b>${c.n}</b></div>`).join('')}</div><div class="row"><button data-act="rsort">Zurück zu den Karten</button><button data-act="rreset">Stimmen löschen</button></div>`}
+  else body=`<div class="cards">${cards.map(c=>`<button class="card ${c.c}" data-act="vote" data-i="${c.i}"><span>${esc(c.t)}</span><em>${c.n}</em></button>`).join('')}</div><div class="row"><button class="pri" data-act="rsort">Auswerten</button><button data-act="rreset">Stimmen löschen</button></div>`}
+ return `<h3>Reflexion</h3><div class="tabs">${tabs}</div>${body}<div class="row"><button data-act="close">Schließen</button></div>`}
+
+/* Ablauf-Editor */
+function planHTML(){return `<h3>Stundenablauf</h3><table class="stack"><thead><tr><th>Phase</th><th>Sozialform</th><th>Aufgabe</th><th>Min.</th><th></th></tr></thead><tbody>${S.phases.map((p,i)=>`<tr><td data-l="Phase"><input data-in="pn" data-i="${i}" value="${esc(p.n)}" aria-label="Phase"></td><td data-l="Sozialform"><select data-in="psf" data-i="${i}" aria-label="Sozialform">${SF.map(s=>`<option ${s===p.sf?'selected':''}>${s}</option>`).join('')}</select></td><td data-l="Aufgabe"><input data-in="pt" data-i="${i}" value="${esc(p.t)}" aria-label="Aufgabe"></td><td data-l="Minuten"><input type="number" min="0" max="180" data-in="pm" data-i="${i}" value="${+p.m||0}" style="width:5em" aria-label="Minuten"></td><td><button data-act="delph" data-i="${i}" aria-label="Phase löschen">×</button></td></tr>`).join('')}</tbody></table><div class="row"><button data-act="addph">Phase hinzufügen</button><button class="pri" data-act="close">Fertig</button></div>`}
+function applyPhase(){const p=S.phases[S.pi];if(!p)return;S.task=p.t;const k=SF.indexOf(p.sf);if(k>=0)S.sf=k;tSet((+p.m||0)*60);save();render('task');render('sf');render('plan')}
+
+/* Einstellungen */
+let resetArm=false;
+function settingsHTML(){const exp=JSON.stringify(Object.assign({},S,{photos:{}}));return `<h3>Einstellungen</h3><b>Kacheln anzeigen</b><div class="set">${TILES.map(t=>`<label><input type="checkbox" data-in="tile" data-k="${t[0]}" ${S.tiles[t[0]]?'checked':''}>${t[1]}</label>`).join('')}</div>
+ <b>Timergröße</b><div class="tabs">${[['s','Klein'],['m','Mittel'],['l','Groß']].map(([k,n])=>`<button data-act="tsize" data-k="${k}" aria-pressed="${S.timer.size===k}">${n}</button>`).join('')}</div>
+ <b>Töne und Ansagen</b><div class="set"><label><input type="checkbox" data-in="sound" ${S.sound?'checked':''}>Töne</label><label><input type="checkbox" data-in="speech" ${S.speech?'checked':''}>Sprachansagen</label></div>
+ <b>Farbmodus</b><div class="tabs">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([k,n])=>`<button data-act="setTheme" data-k="${k}" aria-pressed="${S.theme===k}">${n}</button>`).join('')}</div>
+ <b>Mikrofon</b><label>Empfindlichkeit<input type="range" min="0" max="100" data-in="sens" value="${S.sens}"></label><div class="meter"><i id="micbar"></i></div><div class="row"><button data-act="mic">${mic?'Mikrofon aus':'Mikrofon testen'}</button></div>
+ <b>Stundenstand sichern</b><textarea id="exp" readonly rows="3">${esc(exp)}</textarea><div class="row"><button data-act="copyexp">Kopieren</button></div>
+ <textarea id="imp" rows="3" placeholder="Gesicherten Stundenstand hier einfügen"></textarea><div class="row"><button data-act="import">Übernehmen</button></div>
+ <div class="row"><button data-act="reset" style="color:#c62828">${resetArm?'Wirklich alles zurücksetzen?':'Alles zurücksetzen'}</button><button class="pri" data-act="close">Fertig</button></div>`}
+
+/* Mikrofon */
+let mic=null,lvl=0,holdT=0;
+async function micToggle(){if(mic){mic.st.getTracks().forEach(t=>t.stop());cancelAnimationFrame(mic.raf);mic=null;render('vol');refreshSettings();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const a=audio();const an=a.createAnalyser();an.fftSize=1024;a.createMediaStreamSource(st).connect(an);mic={st,an,buf:new Float32Array(an.fftSize),raf:0};
+  const loop=()=>{if(!mic)return;mic.an.getFloatTimeDomainData(mic.buf);let s=0;for(const x of mic.buf)s+=x*x;const v=Math.min(100,Math.sqrt(s/mic.buf.length)*500);lvl=lvl*.85+v*.15;
+   const bar=$('#micbar');if(bar){bar.style.width=lvl+'%';bar.style.background=lvl>yel()+20?'#c62828':lvl>yel()?'#f2b100':'#1f8a4c'}
+   const nv=lvl>yel()+20?2:lvl>yel()?1:0;const now=Date.now();if(nv!==S.vol&&now>holdT){S.vol=nv;holdT=now+1500;render('vol');save()}
+   mic.raf=requestAnimationFrame(loop)};loop();render('vol');refreshSettings()}
+ catch(e){toast('Mikrofon nicht verfügbar. In der Vorschau ist es gesperrt – auf GitHub Pages funktioniert es nach Freigabe im Browser.')}}
+const yel=()=>15+(100-S.sens)*.5;
+function refreshSettings(){if(ov.dataset.k==='settings'){ov.querySelector('.box').innerHTML=settingsHTML()}}
+
+/* Bild */
+function readImg(file,max,cb){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.75))};im.src=fr.result};fr.readAsDataURL(file)}
+let inImg=null,inCap='';
+
+/* Aktionen */
+const A={
+ ro:()=>{S.ro=!S.ro;save();renderAll()},
+ theme:()=>{const dark=S.theme==='dark'||(S.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);S.theme=dark?'light':'dark';save();applyTheme()},
+ setTheme:b=>{S.theme=b.dataset.k;save();applyTheme();refreshSettings()},
+ fs:()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('Vollbild ist hier nicht erlaubt.'))}catch(e){toast('Vollbild ist hier nicht erlaubt.')}},
+ safe:()=>{S.safe=!S.safe;save();render('safety')},
+ tgo:tGo,tadj:b=>tAdj(+b.dataset.v),treset:()=>tSet(S.timer.total),
+ cyc:b=>{const k=b.dataset.k,n=+b.dataset.n;S[k]=(S[k]+1)%n;save();render({sf:'sf',tab:'tablet',place:'place',ki:'ki',focus:'focus'}[k])},
+ vol:b=>{S.vol=+b.dataset.v;holdT=Date.now()+4000;save();render('vol')},
+ mic:micToggle,
+ tabv:()=>{audio();S.tab=Math.min(2,S.tab+1);save();render('tablet');const t=TAB[S.tab];gong();say('Achtung. Tablet-Regel nicht eingehalten. Ab jetzt: '+t.t+', '+t.d+'.');open(`<h3>Tablet-Regel beachten!</h3><p>Ab jetzt: <b>${t.t}</b> – ${t.d}</p><button class="pri" data-act="close" style="font-size:22px;min-height:60px;padding:10px 30px">Verstanden</button>`,'full')},
+ haz:b=>{const id=b.dataset.id;S.haz=S.haz.includes(id)?S.haz.filter(x=>x!==id):[...S.haz,id];save();render('hazard')},
+ delphoto:()=>{delete S.photos[S.station];save();render('ape')},
+ bigtinker:()=>open(`<h3>Tinkercad-Klassencode</h3><div class="big">${S.tinker?esc(S.tinker):'–'}</div><p>tinkercad.com → Klasse beitreten</p><button data-act="close">Schließen</button>`,'full'),
+ bigqr:()=>{open(`<h3>QR-Code scannen</h3><div id="qrbig" style="background:#fff;padding:16px;border-radius:16px"></div><p style="font-size:18px">${esc(S.qr)}</p><button data-act="close">Schließen</button>`,'full');const sz=Math.min(innerWidth,innerHeight)*.6;if(S.qr)drawQR($('#qrbig'),sz);else $('#qrbig').textContent='Noch keine Adresse eingetragen.'},
+ ph:b=>{const n=S.phases.length;if(!n)return;S.pi=Math.max(0,Math.min(n-1,S.pi+ +b.dataset.v));applyPhase()},
+ planedit:()=>{open(planHTML());ov.dataset.k='plan';ovClose=()=>{S.pi=Math.min(S.pi,Math.max(0,S.phases.length-1));save();render('plan')}},
+ addph:()=>{S.phases.push({n:'Neue Phase',sf:'Einzelarbeit',t:'',m:10});save();ov.querySelector('.box').innerHTML=planHTML()},
+ delph:b=>{S.phases.splice(+b.dataset.i,1);save();ov.querySelector('.box').innerHTML=planHTML()},
+ alarm,
+ meet:()=>{open(`<h3>Treffpunkt</h3><label>Überschrift<select id="mh">${HEADS.map(h=>`<option>${h}</option>`).join('')}</select></label><label>Text (optional)<textarea id="mt" rows="3" placeholder="z. B. Alle an die Tafel – kurze Sicherheitsunterweisung zur Ständerbohrmaschine"></textarea></label><div class="row"><button data-act="close">Abbrechen</button><button class="pri" data-act="meetgo">Treffpunkt anzeigen</button></div>`)},
+ meetgo:()=>{audio();const h=$('#mh').value,t=$('#mt').value.trim();const head=h==='Eigener Text'?(t||'Treffpunkt'):h;gong();say('Treffpunkt. '+head+'. Bitte alle kommen.');open(`<h3>Treffpunkt: ${esc(head)}</h3>${t&&h!=='Eigener Text'?`<p>${esc(t)}</p>`:'<p>Bitte alle zur Lehrkraft kommen.</p>'}<button class="pri" data-act="close" style="font-size:22px;min-height:60px;padding:10px 30px">Beenden</button>`,'full')},
+ clean:()=>{open(cleanHTML());ov.dataset.k='clean'},
+ addjob:()=>{S.clean.jobs.push('Neuer Auftrag');S.clean.assign=null;save();ov.querySelector('.box').innerHTML=cleanHTML()},
+ deljob:b=>{S.clean.jobs.splice(+b.dataset.i,1);S.clean.assign=null;save();ov.querySelector('.box').innerHTML=cleanHTML()},
+ shuffle:()=>{distribute();ov.querySelector('.box').innerHTML=cleanHTML()},
+ cleantimer:()=>{tSet(420);toast('Timer auf 7 Minuten gestellt. Start im Timer drücken.')},
+ cleansay:()=>{audio();gong();say('Aufräumzeit. Bitte schaut auf den Aufräumplan und erledigt euren Auftrag.')},
+ lock:()=>{const p=$('#pin').value;if(!/^\d{4}$/.test(p)){toast('Bitte genau 4 Ziffern eingeben.');return}S.clean.pin=p;S.clean.locked=true;save();ov.querySelector('.box').innerHTML=cleanHTML()},
+ unlock:()=>{if($('#pin').value===S.clean.pin){S.clean.locked=false;save();ov.querySelector('.box').innerHTML=cleanHTML()}else toast('PIN falsch.')},
+ refl:()=>{rSort=false;open(reflHTML());ov.dataset.k='refl'},
+ rtab:b=>{rTab=b.dataset.k;rSort=false;ov.querySelector('.box').innerHTML=reflHTML()},
+ vote:b=>{const v=S.refl[rTab]=S.refl[rTab]||[];const i=+b.dataset.i;v[i]=(v[i]||0)+1;save();ov.querySelector('.box').innerHTML=reflHTML()},
+ rsort:()=>{rSort=!rSort;ov.querySelector('.box').innerHTML=reflHTML()},
+ rreset:()=>{if(rTab==='flow')S.flow=[];else S.refl[rTab]=[];save();ov.querySelector('.box').innerHTML=reflHTML()},
+ flow:(b,e)=>{const r=b.getBoundingClientRect();S.flow.push({x:Math.round((e.clientX-r.left)/r.width*400),y:Math.round((e.clientY-r.top)/r.height*400)});save();ov.querySelector('.box').innerHTML=reflHTML()},
+ flowundo:()=>{S.flow.pop();save();ov.querySelector('.box').innerHTML=reflHTML()},
+ input:()=>{open(`<h3>Input zeigen</h3><label class="file">Bild wählen<input type="file" accept="image/*" id="inf"></label><label>Bildunterschrift<input id="incap" value="${esc(inCap)}" placeholder="z. B. So wird der Schraubstock richtig eingespannt"></label><p class="muted" style="margin:0">Das Bild bleibt nur bis zum Neuladen der Seite.</p><div class="row"><button data-act="close">Abbrechen</button><button class="pri" data-act="ingo">Anzeigen</button></div>`);const f=$('#inf');f.addEventListener('change',()=>{if(f.files[0])readImg(f.files[0],1800,d=>{inImg=d;toast('Bild geladen.')})})},
+ ingo:()=>{inCap=$('#incap').value;if(!inImg){toast('Bitte zuerst ein Bild wählen.');return}open(`<img src="${inImg}" alt="${esc(inCap||'Input-Bild')}" style="max-width:100%;max-height:72vh;object-fit:contain;border-radius:12px">${inCap?`<p>${esc(inCap)}</p>`:''}<button data-act="close">Schließen</button>`,'full')},
+ settings:()=>{resetArm=false;open(settingsHTML());ov.dataset.k='settings'},
+ tsize:b=>{S.timer.size=b.dataset.k;save();renderAll();refreshSettings()},
+ copyexp:()=>{const t=$('#exp').value;try{navigator.clipboard.writeText(t).then(()=>toast('Kopiert. Zum Beispiel in eine Notiz einfügen.'),()=>{$('#exp').select();toast('Bitte markierten Text selbst kopieren.')})}catch(e){$('#exp').select();toast('Bitte markierten Text selbst kopieren.')}},
+ import:()=>{try{const j=JSON.parse($('#imp').value);if(!j||typeof j!=='object')throw 0;const ph=S.photos;S=Object.assign(DEF(),j);S.tiles=Object.assign(DEF().tiles,j.tiles||{});S.clean=Object.assign(DEF().clean,j.clean||{});S.timer=Object.assign(DEF().timer,j.timer||{});S.photos=ph;save();tSet(S.timer.total);renderAll();refreshSettings();toast('Stundenstand übernommen.')}catch(e){toast('Das sieht nicht wie ein gesicherter Stundenstand aus.')}},
+ reset:()=>{if(!resetArm){resetArm=true;refreshSettings();return}resetArm=false;S=DEF();save();tSet(S.timer.total);close();renderAll();toast('Alles zurückgesetzt.')},
+ close};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(f)f(b,e)});
+ov.addEventListener('click',e=>{if(e.target===ov&&!ov.classList.contains('alarm'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
+document.addEventListener('input',e=>{const el=e.target,k=el.dataset.in;if(!k)return;const i=+el.dataset.i;
+ if(k==='task'){S.task=el.value;fitTask()}
+ else if(k==='tinker'){S.tinker=el.value.trim();const c=$('#t-tinker .code');if(c)c.innerHTML=S.tinker?esc(S.tinker):'<span class="muted">Kein Klassencode</span>'}
+ else if(k==='qr'){S.qr=el.value.trim();clearTimeout(A._q);A._q=setTimeout(()=>{const b=$('#qrbox');if(b){b.textContent=S.qr?'':'Adresse eintragen, z. B. deine Lernplattform';drawQR()}},400)}
+ else if(k==='job'){S.clean.jobs[i]=el.value}
+ else if(k==='pn')S.phases[i].n=el.value;else if(k==='pt')S.phases[i].t=el.value;else if(k==='pm')S.phases[i].m=Math.max(0,+el.value||0);
+ else if(k==='sens')S.sens=+el.value;
+ else return;save()});
+document.addEventListener('change',e=>{const el=e.target,k=el.dataset.in;if(!k)return;const i=+el.dataset.i;
+ if(k==='station'){S.station=+el.value;render('ape')}
+ else if(k==='photo'){const f=el.files[0];if(f)readImg(f,900,d=>{S.photos[S.station]=d;save();render('ape')});return}
+ else if(k==='psf')S.phases[i].sf=el.value;
+ else if(k==='cleann'){S.clean.n=Math.max(1,Math.min(40,+el.value||1));S.clean.assign=null}
+ else if(k==='tile'){S.tiles[el.dataset.k]=el.checked;renderAll()}
+ else if(k==='sound')S.sound=el.checked;else if(k==='speech')S.speech=el.checked;
+ else return;save()});
+const tick=()=>{const d=new Date();$('#clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};tick();setInterval(tick,5000);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+renderAll();
+window.addEventListener('load',()=>drawQR());
+}
+</script>
+</body>
+</html>
